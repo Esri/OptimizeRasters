@@ -1,38 +1,38 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <!--Please note: Paths and extensions defined herein are considered as case-sensitive in OptimizeRasters.py-->
 <OptimizeRasters>
-  <Description>To convert esri GRID format to TIF with LZW compression</Description>
+  <Description>This template has to be used when you want to optimize and convert your imagery to Cloud Optimized GeoTIFF format with ZSTD compression</Description>
   <Defaults>
-    <!--Acceptable modes are [mrf, mrf_jpeg, tif, tif_lzw, tif_jpeg, rasterproxy. The Following items while still supported are no longer encouraged to be used: cachingmrf, clonemrf, splitmrf]-->
+    <!--Acceptable modes are [mrf, mrf_jpeg, tif, tif_lzw, tif_jpeg, cachingmrf, clonemrf, splitmrf]-->
     <Mode>tif_cog</Mode>
     <!--File extensions considered as (Rasters). These files will not be copied from the input path-->
-    <RasterFormatFilter>hdr.adf</RasterFormatFilter>
+    <RasterFormatFilter>tif,tiff,TIF,TIFF,img,jp2,JP2,IMG,JPG,jpg,sid,SID</RasterFormatFilter>
     <!--File extensions to ignore completely while copying files/data from the input path-->
-    <ExcludeFilter>tmp,rrd,idx,lrc,mrf_cache,pjp,ppng,pft,pzp,ovr,aux.xml,aux,tfw,TFW,pjg,*adf,*txt,log,*arc*,*.xml</ExcludeFilter>
+    <ExcludeFilter>tmp,rrd,idx,lrc,mrf_cache,pjp,ppng,pft,pzp,ovr,aux.xml,aux,tfw,TFW,pjg</ExcludeFilter>
     <!--'true' will scan for (Rasters) in sub-directories. Acceptable values are [true, yes, t, 1, y, false, no, f, 0, n]-->
     <IncludeSubdirectories>true</IncludeSubdirectories>
     <!--Compression to use on output (Rasters)-->
-    <Compression>LZW</Compression>
+    <Compression>ZSTD</Compression>
     <!--how the data is stored as Pixel interleave or band interleave. For cloneMRF the value should be the same as input (Def: Pixel)-->
     <Interleave></Interleave>
     <!--Compression quality to apply for JPEG compression (Def: 85)-->
-    <Quality>90</Quality>
+    <Quality>85</Quality>
     <!--LERC precision to apply for LERC compression (Def: 0.5 for int data and 0.001 for float data)-->
     <LERCPrecision></LERCPrecision>
     <!--Build pyramids? Acceptable values are [true, yes, t, 1, y, false, no, f, 0, n, only, external]-->
     <BuildPyramids>false</BuildPyramids>
-	<Predictor>2</Predictor>
+    <Predictor>2</Predictor>
     <!--Pyramid levels to create (Def:  2)-->
-    <PyramidFactor>3 9 81</PyramidFactor>
+    <PyramidFactor></PyramidFactor>
     <!--Pyramid sampling [nearest,avg,average,gauss,cubic,cubicspline,lanczos,average_mp,average_magphase,mode] (Def: average)-->
     <!--The avg sampling method is only supported by mrf format, which is similar to average, but is a pure averaging of every 2x2 pixels from top left, which is slightly faster -->
     <PyramidSampling>average</PyramidSampling>
-    <!--Pyramid compression [jpeg, lzw, deflate] (Def: jpeg)-->
-    <PyramidCompression>LZW</PyramidCompression>
+    <!--Pyramid compression [jpeg, lzw, deflate and ZSTD] (Def: jpeg)-->
+    <PyramidCompression>ZSTD</PyramidCompression>
     <!--No data value. If undefined/empty value -a_nodata will not be applied (Def: undefined)-->
     <NoDataValue></NoDataValue>
     <!--Output tile size-->
-    <BlockSize>256</BlockSize>
+    <BlockSize>512</BlockSize>
     <!--This needs to be specified when generating caching or clone MRF, the value should be based on the input raster pyramid factor (Def: 2)-->
     <Scale></Scale>
     <!--If ‘True’ raster output extensions will not be renamed to 'mrf'. Acceptable values are [true, yes, t, 1, y, false, no, f, 0, n]-->
@@ -41,8 +41,6 @@
     <Threads>4</Threads>
     <!--Path to save log/completed job files-->
     <LogPath></LogPath>
-    <!--User GDAL_Translate values. These values will be passed on without any modification--> 
-    <GDAL_Translate_UserParameters>-stats</GDAL_Translate_UserParameters>		
     <!--Input cloud storage type to process/download data. Acceptable values are [Amazon, Azure]-->
     <In_Cloud_Type></In_Cloud_Type>
     <!--Output cloud storage type to upload data. Acceptable values are [Amazon, Azure]-->
@@ -62,8 +60,7 @@
     <!--Set canned ACL to apply to uploaded files. Acceptable values are [private, public-read, public-read-write, authenticated-read, bucket-owner-read, bucket-owner-full-control]-->
     <Out_S3_ACL></Out_S3_ACL>
     <!--If ‘true’ generated output will be deleted once successfully uploaded to S3. Acceptable values are [true, yes, t, 1, y, false, no, f, 0, n]-->
-    <DeleteAfterUpload>true</DeleteAfterUpload>
-    <!--Out_S3_DeleteAfterUpload></Out_S3_DeleteAfterUpload-->
+    <Out_S3_DeleteAfterUpload>true</Out_S3_DeleteAfterUpload>
     <!--The input Profile name to use for S3 credentials-->
     <In_S3_AWS_ProfileName></In_S3_AWS_ProfileName>
     <!--AWS Access Key ID to use for the input S3 account-->

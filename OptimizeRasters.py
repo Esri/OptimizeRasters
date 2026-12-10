@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------------------
-# Copyright 2025 Esri
+# Copyright 2026 Esri
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,7 +14,7 @@
 # ------------------------------------------------------------------------------
 # Name: OptimizeRasters.py
 # Description: Optimizes rasters via gdal_translate/gdaladdo
-# Version: 20250416
+# Version: 20261106
 # Requirements: Python
 # Required Arguments: -input -output
 # Optional Arguments: -mode -cache -config -quality -prec -pyramids
@@ -3285,7 +3285,7 @@ class S3Storage:
                         ).secret_key
                         self.m_user_config.setValue('{}oss'.format(
                             'in' if direction == CS3STORAGE_IN else 'out'), useAlibaba)
-                    bucketCon = session.client('s3', endpoint_url=endpointURL)
+                    bucketCon = session.client('s3', endpoint_url=endpointURL, verify=False)
                     region = DefS3Region
                     try:
                         loc = bucketCon.get_bucket_location(Bucket=self.m_bucketname)[
@@ -3301,7 +3301,7 @@ class S3Storage:
                             os.environ['AWS_VIRTUAL_HOSTING']) else 'virtual'
                     # env must be set for GDAL
                     os.environ['AWS_VIRTUAL_HOSTING'] = 'false' if useAddrStyle == 'path' else 'true'
-                    self.con = session.resource('s3', region, endpoint_url=endpointURL if endpointURL else None, config=botocore.config.Config(
+                    self.con = session.resource('s3', region, verify=False, endpoint_url=endpointURL if endpointURL else None, config=botocore.config.Config(
                         s3={'addressing_style': useAddrStyle}))
                     if (self._isBucketPublic):
                         self.con.meta.client.meta.events.register(
@@ -3335,7 +3335,7 @@ class S3Storage:
                     if (errCode == 403):
                         try:
                             fetchMeta = self.con.meta.client.head_object(
-                                Bucket=self.m_bucketname, RequestPayer='requester', Key='_*CHS')
+                                Bucket=self.m_bucketname, RequestPayer='requester', Key='_*CHS', verify=False)
                         except Exception as e:
                             if (int(e.response['Error']['Code']) == 404):
                                 self._isRequesterPay = True
@@ -5147,48 +5147,26 @@ class Compression(object):
         return self._call_external(args, name=sourcePath, method=TimeIt.Overview, store=self._base)
 
     @TimeIt.timeOperation
-    def _call_external(self, args, messageCallback=None, **kwargs):
+    def _call_external(self, args, _=None, **kwargs):
+        print("**Calling external with args:", ' '.join(args))
         if (CRUN_IN_AWSLAMBDA):
             tmpELF = '/tmp/{}'.format(os.path.basename(args[0]))
             args[0] = tmpELF
-        p = subprocess.Popen(' '.join(args), shell=True,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        message = ''
-        messages = []
-        val = p.poll()
-        while (val is None):
-            time.sleep(0.5)
-            val = p.poll()
-            message = p.stdout.readline()
-            if (message):
-                messages.append(message.strip())
-        if (messages):
-            self.message('messages:')
-            for m in messages:
-                self.message(m)
-        if (not p.stderr):
+        command_args = ' '.join(args)
+        process = subprocess.Popen(
+            command_args,
+            shell=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1
+        )        
+        for line in process.stdout:
+            print(line, end='')
+        process.wait()
+        if (process.returncode == 0):
             return True
-        warnings = p.stderr.readlines()
-        if (warnings):
-            self.message('warnings/errors:')
-            is_error = False
-            for w in warnings:
-                w = w.strip()
-                if (isinstance(w, bytes)):
-                    w = bytes.decode(w)
-                if (not is_error):
-                    if (w.find('ERROR') >= 0):
-                        is_error = True
-                        if (w.find('ECW') >= 0 and
-                                self._base.isLinux()):   # temp fix to get rid of (no version information available) warnings for .so under linux
-                            is_error = False
-                self.message(w)
-                if (messageCallback):
-                    messageCallback(w)
-            if (is_error):
-                return False
-        return True
-
+        return False
 
 class BundleMaker(Compression):
 

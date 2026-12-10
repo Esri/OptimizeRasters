@@ -25,8 +25,8 @@ Raster proxies are small files stored on local file systems that reference much 
 * Configurable using included editable XML files
 * Open source code, implemented in Python using GDAL to handle a variety of raster formats
 
-## What's New in OptimizeRasters 2.2.0
-  [Release notes](https://github.com/Esri/OptimizeRasters/releases/tag/v2.2.0)
+## What's New in OptimizeRasters 2.6.0
+  [Release notes](https://github.com/Esri/OptimizeRasters/releases/tag/v2.6.0)
 
 ## Instructions
 **OptimizeRasters Setup**
@@ -45,8 +45,8 @@ More information about installing and updating third-party packages can be found
 
 ## Requirements
 
-* Python 2.7 or Python 3+ (installed with ArcMap 10.4+ / Pro 1.3+). 
-* The OptimizeRasters geoprocessing toolbox requires ArcGIS Map 10.4.1+ / Pro 1.3+.
+* Python 3+ (installed with ArcGIS Pro 3.+). 
+* The OptimizeRasters geoprocessing toolbox requires ArcGIS Pro 3.+.
 * OptimizeRasters can be run from the command line even if ArcGIS is not installed.
 * There are OptimizeRasters versions for both Windows and Linux. 
 * OptimizeRasters can be used with Amazon Web Services Lambda serverless compute service, with some restrictions on raster file size.
@@ -65,7 +65,7 @@ Find a bug or want to request a new feature? Please let us know by submitting an
 Esri welcomes contributions from anyone and everyone. Please see our [guidelines for contributing](https://github.com/esri/contributing).
 
 ## Licensing
-Copyright 2016 Esri
+Copyright 2026 Esri
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
