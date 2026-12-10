@@ -3386,7 +3386,7 @@ class S3Storage:
         except Exception as e:
             self._base.message('Unable to get IMDSv2 token. ({})'.format(str(e)), self._base.const_critical_text)
             imds_token = ''
-        
+
         roleMetaUrl = 'http://169.254.169.254/latest/meta-data/iam/security-credentials'
         urlResponse = None
         try:
@@ -3400,7 +3400,7 @@ class S3Storage:
             if (IamRole.find('404') != -1):
                 return None
             urlResponse.close()
-            
+
             # use request to add token header
             roleMeta_req2 = Request('{}/{}'.format(roleMetaUrl, IamRole))
             if imds_token != '':
@@ -4520,8 +4520,9 @@ class Compression(object):
         os.environ["GDAL_HTTP_UNSAFESSL"] = "true"
         libPath = os.environ.get("LD_LIBRARY_PATH", "")
         or_lib_path = os.path.join(rootGdal, "bin")
-        os.environ["LD_LIBRARY_PATH"] = f'{libPath}{os.pathsep}{or_lib_path}'
-        os.environ["GDAL_DRIVER_PATH"] = os.environ.get("GDAL_DRIVER_PATH", os.path.join(or_lib_path, "gdalplugins"))
+        os.environ["LD_LIBRARY_PATH"] = f'{or_lib_path}{os.pathsep}{libPath}'
+        os.environ["GDAL_DRIVER_PATH"] = f"{os.path.join(or_lib_path, 'gdalplugins')}{os.pathsep}{os.environ.get('GDAL_DRIVER_PATH', '')}"
+        os.environ["CPL_LOG"] = os.devnull
         # ends
         msg_text = '(%s) is not found at (%s)'
         _gdal_translate = os.path.join(
@@ -5148,7 +5149,6 @@ class Compression(object):
 
     @TimeIt.timeOperation
     def _call_external(self, args, _=None, **kwargs):
-        print("**Calling external with args:", ' '.join(args))
         if (CRUN_IN_AWSLAMBDA):
             tmpELF = '/tmp/{}'.format(os.path.basename(args[0]))
             args[0] = tmpELF
@@ -5160,7 +5160,7 @@ class Compression(object):
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1
-        )        
+        )
         for line in process.stdout:
             print(line, end='')
         process.wait()
@@ -7099,7 +7099,7 @@ class Application(object):
             pfname = cfg.getValue('rpfname', False)
             if (pfname):
                 use_existing = os.path.exists(pfname)
-                obj_id = 0                
+                obj_id = 0
                 if use_existing:
                     obj_id = int(time.time()) % 100000000
                 with open(pfname, 'a') as rpWriter:
