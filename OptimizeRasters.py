@@ -14,7 +14,7 @@
 # ------------------------------------------------------------------------------
 # Name: OptimizeRasters.py
 # Description: Optimizes rasters via gdal_translate/gdaladdo
-# Version: 20261106
+# Version: 20261210
 # Requirements: Python
 # Required Arguments: -input -output
 # Optional Arguments: -mode -cache -config -quality -prec -pyramids
@@ -3386,7 +3386,7 @@ class S3Storage:
         except Exception as e:
             self._base.message('Unable to get IMDSv2 token. ({})'.format(str(e)), self._base.const_critical_text)
             imds_token = ''
-
+        
         roleMetaUrl = 'http://169.254.169.254/latest/meta-data/iam/security-credentials'
         urlResponse = None
         try:
@@ -3400,7 +3400,7 @@ class S3Storage:
             if (IamRole.find('404') != -1):
                 return None
             urlResponse.close()
-
+            
             # use request to add token header
             roleMeta_req2 = Request('{}/{}'.format(roleMetaUrl, IamRole))
             if imds_token != '':
@@ -5160,7 +5160,7 @@ class Compression(object):
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1
-        )
+        )        
         for line in process.stdout:
             print(line, end='')
         process.wait()
@@ -5421,8 +5421,8 @@ def makedirs(filepath):
 
 
 class Application(object):
-    __program_ver__ = 'v2.0.15'
-    __program_date__ = '20250416'
+    __program_ver__ = 'v2.0.16'
+    __program_date__ = '20261210'
     __program_name__ = 'OptimizeRasters.py {}/{}'.format(
         __program_ver__, __program_date__)
     __program_desc__ = 'Convert raster formats to a valid output format through GDAL_Translate.\n' + \
@@ -7099,7 +7099,7 @@ class Application(object):
             pfname = cfg.getValue('rpfname', False)
             if (pfname):
                 use_existing = os.path.exists(pfname)
-                obj_id = 0
+                obj_id = 0                
                 if use_existing:
                     obj_id = int(time.time()) % 100000000
                 with open(pfname, 'a') as rpWriter:
