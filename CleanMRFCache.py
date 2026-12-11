@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------------------
-# Copyright 2024 Esri
+# Copyright 2026 Esri
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -15,7 +15,7 @@
 # Name: CleanMRFCache.py
 # Description: Cleans MRF Cache files by oldest access-time until free space
 # requested has been achieved.
-# Version: 20250317
+# Version: 20261106
 # Requirements: Python
 # Required Arguments: -input
 # Optional Arguments: -mode -ext -size
@@ -124,7 +124,7 @@ def main():
     if space_available == -1:
         log_message(f"Err: Unable to determine free disk space for {args.input_path}")
         exit(1)
-        
+
     if total_disk_space == -1:
         log_message(f"Err: Unable to determine total disk space for {args.input_path}")
         exit(1)

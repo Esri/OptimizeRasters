@@ -3,7 +3,7 @@
     "OnNewVersion": "Warn",
     "CheckFile": "https://imageryworkflowsversion.geocloud.com/imv/OptimizeRasters.json",
     "VersionMessage": "",
-    "LastChecked": "2025-04-16",
+    "LastChecked": "2026-11-10",
     "CheckForUpdate": "Daily",
-    "CurrentVersion": "20191119"
+    "CurrentVersion": "20261106"
 }
