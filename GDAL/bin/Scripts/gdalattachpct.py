@@ -1,4 +1,4 @@
-#!C:\Users\ptbuild\.conan2\p\b\cpyth57e3e7b42a4bf\p\bin\python.exe
+#!/usr/bin/env python3
 
 import sys
 
