@@ -14,7 +14,7 @@
 # ------------------------------------------------------------------------------
 # Name: OptimizeRasters.py
 # Description: Optimizes rasters via gdal_translate/gdaladdo
-# Version: 20261210
+# Version: 20261211
 # Requirements: Python
 # Required Arguments: -input -output
 # Optional Arguments: -mode -cache -config -quality -prec -pyramids
@@ -4522,7 +4522,7 @@ class Compression(object):
         os.environ["LD_LIBRARY_PATH"] = f'{or_lib_path}{os.pathsep}{libPath}'
         os.environ["GDAL_DRIVER_PATH"] = f"{os.path.join(or_lib_path, 'gdalplugins')}{os.pathsep}{os.environ.get('GDAL_DRIVER_PATH', '')}"
         os.environ["GDAL_DATA"] = os.environ.get("GDAL_DATA", os.path.join(rootGdal, "data"))
-        os.environ["PROJ_DATA"]= os.environ.get("GDAL_DATA", os.path.join(rootGdal, "data"))
+        os.environ["PROJ_DATA"] = os.environ["GDAL_DATA"]
         os.environ['GDAL_IIQ_SENSOR_PROFILES_LOCATION'] = os.environ.get("GDAL_IIQ_SENSOR_PROFILES_LOCATION", os.path.join(os.environ["GDAL_DATA"], "IIQSensorProfiles")) # IIQ support
         os.environ["CPL_LOG"] = os.devnull
         # ends
@@ -5423,8 +5423,8 @@ def makedirs(filepath):
 
 
 class Application(object):
-    __program_ver__ = 'v2.0.16'
-    __program_date__ = '20261210'
+    __program_ver__ = 'v2.0.17'
+    __program_date__ = '20261211'
     __program_name__ = 'OptimizeRasters.py {}/{}'.format(
         __program_ver__, __program_date__)
     __program_desc__ = 'Convert raster formats to a valid output format through GDAL_Translate.\n' + \
