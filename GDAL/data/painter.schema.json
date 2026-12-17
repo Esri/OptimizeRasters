@@ -1,0 +1,652 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Painter synthetic raster description",
+  "description": "Schema of the JSON descriptions accepted by the GDAL Painter driver behind the PAINTER: prefix. This is the JSON spelling of painter.xsd, which describes the equivalent XML documents; see ../README.md for the semantics of each name. A description is translated into the XML form before being parsed, so the two agree by construction. Note that the driver treats an unknown name as absent, whereas this schema rejects it, so that a misspelling is caught rather than silently ignored. Two rules cannot be expressed here and are left to the driver: that an Impulse position lies inside the raster, which depends on RasterXSize and RasterYSize; and that enumerated names are matched case insensitively, where this schema requires the canonical spelling.",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/wrapped_description"
+    },
+    {
+      "$ref": "#/definitions/description"
+    }
+  ],
+  "definitions": {
+    "wrapped_description": {
+      "description": "The description may be wrapped in a Painter member, mirroring the root element of the XML form.",
+      "type": "object",
+      "properties": {
+        "Painter": {
+          "$ref": "#/definitions/description"
+        }
+      },
+      "required": [
+        "Painter"
+      ],
+      "additionalProperties": false
+    },
+    "description": {
+      "type": "object",
+      "properties": {
+        "Generator": {
+          "description": "Pattern to synthesize. Every other name below belongs either to the raster description, which is common to all of them, or to one named generator.",
+          "default": "SolidFill",
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "SolidFill",
+                "RandomFill",
+                "Grid",
+                "Ramp",
+                "Checkerboard",
+                "Fiducial",
+                "ZonePlate",
+                "Julia"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "RasterXSize": {
+          "description": "Raster width in pixels.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/positive_integer"
+            }
+          ]
+        },
+        "RasterYSize": {
+          "description": "Raster height in pixels.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/positive_integer"
+            }
+          ]
+        },
+        "BandCount": {
+          "description": "Number of bands.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/band_count"
+            }
+          ]
+        },
+        "DataType": {
+          "description": "Any GDAL data type name.",
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float16",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat16",
+                "CFloat32",
+                "CFloat64"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "BlockXSize": {
+          "description": "Block width. Defaults to min(512, RasterXSize).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/block_size"
+            }
+          ]
+        },
+        "BlockYSize": {
+          "description": "Block height. Defaults to min(512, RasterYSize).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/block_size"
+            }
+          ]
+        },
+        "NoDataValue": {
+          "description": "Nodata value, per band or a single one for every band. Absent by default.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/per_band_values"
+            }
+          ]
+        },
+        "Projection": {
+          "description": "Anything OGRSpatialReference::SetFromUserInput() accepts, such as EPSG:4326 or a WKT string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "GeoTransform": {
+          "description": "The six geotransform coefficients. Falls back on a world file, then on PAM.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/geotransform"
+            }
+          ]
+        },
+        "Values": {
+          "description": "SolidFill: the constant. Grid: the grid line value. Checkerboard: the value of even tiles. ZonePlate: the value at the crests. Per band.",
+          "default": 0,
+          "allOf": [
+            {
+              "$ref": "#/definitions/per_band_values"
+            }
+          ]
+        },
+        "BackgroundValues": {
+          "description": "Grid, Checkerboard, Fiducial and ZonePlate: the value the pattern is drawn over. Per band.",
+          "default": 255,
+          "allOf": [
+            {
+              "$ref": "#/definitions/per_band_values"
+            }
+          ]
+        },
+        "GridSpacing": {
+          "description": "Grid: distance between grid lines, in pixels.",
+          "default": 64,
+          "allOf": [
+            {
+              "$ref": "#/definitions/positive_integer"
+            }
+          ]
+        },
+        "GridLineWidth": {
+          "description": "Grid: thickness of a grid line, in pixels.",
+          "default": 1,
+          "allOf": [
+            {
+              "$ref": "#/definitions/positive_integer"
+            }
+          ]
+        },
+        "Low": {
+          "description": "RandomFill: lower bound, clamped to the data type range.",
+          "default": 0,
+          "allOf": [
+            {
+              "$ref": "#/definitions/number"
+            }
+          ]
+        },
+        "High": {
+          "description": "RandomFill: upper bound, clamped to the data type range.",
+          "default": 255,
+          "allOf": [
+            {
+              "$ref": "#/definitions/number"
+            }
+          ]
+        },
+        "Seed": {
+          "description": "RandomFill: base seed. The content of a block depends only on this and on the position of the block.",
+          "default": 0,
+          "allOf": [
+            {
+              "$ref": "#/definitions/non_negative_integer"
+            }
+          ]
+        },
+        "Coefficients": {
+          "description": "Ramp: one {a, b, c} triplet per band of a + b*x + c*y. Defaults to the column index for band 1, the row index for band 2 and their sum beyond.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/coefficients"
+            }
+          ]
+        },
+        "CoordinateSpace": {
+          "description": "Ramp: whether the function is evaluated on the pixel coordinates or on the georeferenced coordinates of the pixel centre. Map requires a geotransform.",
+          "default": "Pixel",
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "Pixel",
+                "Map"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "TileXSize": {
+          "description": "Checkerboard: tile width in pixels.",
+          "default": 8,
+          "allOf": [
+            {
+              "$ref": "#/definitions/positive_integer"
+            }
+          ]
+        },
+        "TileYSize": {
+          "description": "Checkerboard: tile height in pixels.",
+          "default": 8,
+          "allOf": [
+            {
+              "$ref": "#/definitions/positive_integer"
+            }
+          ]
+        },
+        "PhaseX": {
+          "description": "Checkerboard: horizontal offset of the pattern, in pixels. May be negative.",
+          "default": 0,
+          "allOf": [
+            {
+              "$ref": "#/definitions/integer"
+            }
+          ]
+        },
+        "PhaseY": {
+          "description": "Checkerboard: vertical offset of the pattern, in pixels. May be negative.",
+          "default": 0,
+          "allOf": [
+            {
+              "$ref": "#/definitions/integer"
+            }
+          ]
+        },
+        "BorderWidth": {
+          "description": "Fiducial: border thickness in pixels, 0 to disable.",
+          "default": 1,
+          "allOf": [
+            {
+              "$ref": "#/definitions/non_negative_integer"
+            }
+          ]
+        },
+        "BorderValues": {
+          "description": "Fiducial: border value, per band.",
+          "default": 255,
+          "allOf": [
+            {
+              "$ref": "#/definitions/per_band_values"
+            }
+          ]
+        },
+        "CornerSize": {
+          "description": "Fiducial: size of each corner mark in pixels, 0 to disable.",
+          "default": 3,
+          "allOf": [
+            {
+              "$ref": "#/definitions/non_negative_integer"
+            }
+          ]
+        },
+        "CornerValues": {
+          "description": "Fiducial: the four corner marks, as upper left, upper right, lower left, lower right.",
+          "default": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "allOf": [
+            {
+              "$ref": "#/definitions/four_values"
+            }
+          ]
+        },
+        "Impulse": {
+          "description": "Fiducial: pixel position {x, y} of a single hot pixel. Absent by default.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/two_values"
+            }
+          ]
+        },
+        "ImpulseValue": {
+          "description": "Fiducial: the value of that pixel.",
+          "default": 255,
+          "allOf": [
+            {
+              "$ref": "#/definitions/number"
+            }
+          ]
+        },
+        "Origin": {
+          "description": "ZonePlate: pixel position {x, y} the frequency grows from. Defaults to the centre of the raster.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/two_values"
+            }
+          ]
+        },
+        "Cycles": {
+          "description": "ZonePlate: cycles between the origin and the furthest corner.",
+          "default": 64,
+          "allOf": [
+            {
+              "$ref": "#/definitions/positive_number"
+            }
+          ]
+        },
+        "Extent": {
+          "description": "Julia: {ulx, uly, lrx, lry} of the complex region covered.",
+          "default": [
+            -1.5,
+            1.5,
+            1.5,
+            -1.5
+          ],
+          "allOf": [
+            {
+              "$ref": "#/definitions/four_values"
+            }
+          ]
+        },
+        "Center": {
+          "description": "Julia: {real, imaginary} part of the constant.",
+          "default": [
+            -0.4,
+            0.6
+          ],
+          "allOf": [
+            {
+              "$ref": "#/definitions/two_values"
+            }
+          ]
+        },
+        "Iterations": {
+          "description": "Julia: escape iteration limit.",
+          "default": 255,
+          "allOf": [
+            {
+              "$ref": "#/definitions/iterations"
+            }
+          ]
+        }
+      },
+      "required": [
+        "RasterXSize",
+        "RasterYSize",
+        "BandCount",
+        "DataType"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "CoordinateSpace": {
+            "const": "Map"
+          }
+        },
+        "required": [
+          "CoordinateSpace"
+        ]
+      },
+      "then": {
+        "required": [
+          "GeoTransform"
+        ]
+      }
+    },
+    "number": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?[0-9.eE+-]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "integer": {
+      "description": "An integer.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?[0-9]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "non_negative_integer": {
+      "description": "A non negative integer.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*\\+?[0-9]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "positive_integer": {
+      "description": "A positive integer.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*\\+?[0-9]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "per_band_values": {
+      "description": "One value per band, or a single value applied to every band. A shorter list is padded with its first value; a longer one is truncated with a warning.",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?[0-9.eE+-]+(\\s*,\\s*[+-]?[0-9.eE+-]+)*\\s*$"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/scalar"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "two_values": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?[0-9.eE+-]+\\s*,\\s*[+-]?[0-9.eE+-]+\\s*$"
+        },
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/definitions/scalar"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "four_values": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?[0-9.eE+-]+(\\s*,\\s*[+-]?[0-9.eE+-]+){3}\\s*$"
+        },
+        {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/definitions/scalar"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "geotransform": {
+      "description": "Six coefficients. Any beyond the sixth are ignored.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?[0-9.eE+-]+(\\s*,\\s*[+-]?[0-9.eE+-]+){5,}\\s*$"
+        },
+        {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "$ref": "#/definitions/scalar"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "coefficients": {
+      "description": "A triplet applies to every band; a list of triplets gives one per band. A shorter list is padded with its first triplet.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\s*[+-]?[0-9.eE+-]+(\\s*,\\s*[+-]?[0-9.eE+-]+){2}\\s*(;\\s*[+-]?[0-9.eE+-]+(\\s*,\\s*[+-]?[0-9.eE+-]+){2}\\s*)*$"
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/definitions/scalar"
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/definitions/scalar"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scalar": {
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "band_count": {
+      "description": "At most 65536 bands.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*\\+?[0-9]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "block_size": {
+      "description": "At most 16384 pixels.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*\\+?[0-9]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "iterations": {
+      "description": "At most 1000000 iterations.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*\\+?[0-9]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "positive_number": {
+      "description": "A strictly positive number.",
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*\\+?[0-9.eE+-]+\\s*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$comment": "A null stands for an absent name, as an empty element does in the XML form. Numbers may equally be written as the strings the XML form uses, since a description is translated to text either way."
+}

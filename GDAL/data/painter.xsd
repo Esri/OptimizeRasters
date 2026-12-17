@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Schema of the .painter documents read by the GDAL Painter driver.
+     See ../README.md for the semantics of each element. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="Painter">
+    <xs:complexType>
+      <!-- xs:all rather than xs:sequence: the driver looks elements up by
+           name, so their order in the document is irrelevant. -->
+      <xs:all>
+        <!-- Raster description, common to every generator. -->
+        <xs:element ref="Generator" minOccurs="0"/>
+        <xs:element ref="RasterXSize"/>
+        <xs:element ref="RasterYSize"/>
+        <xs:element ref="BandCount"/>
+        <xs:element ref="DataType"/>
+        <xs:element ref="BlockXSize" minOccurs="0"/>
+        <xs:element ref="BlockYSize" minOccurs="0"/>
+        <xs:element ref="NoDataValue" minOccurs="0"/>
+        <xs:element ref="Projection" minOccurs="0"/>
+        <xs:element ref="GeoTransform" minOccurs="0"/>
+        <!-- SolidFill and Grid. -->
+        <xs:element ref="Values" minOccurs="0"/>
+        <!-- Grid, Checkerboard, Fiducial and ZonePlate. -->
+        <xs:element ref="BackgroundValues" minOccurs="0"/>
+        <!-- Grid. -->
+        <xs:element ref="GridSpacing" minOccurs="0"/>
+        <xs:element ref="GridLineWidth" minOccurs="0"/>
+        <!-- RandomFill. -->
+        <xs:element ref="Low" minOccurs="0"/>
+        <xs:element ref="High" minOccurs="0"/>
+        <xs:element ref="Seed" minOccurs="0"/>
+        <!-- Ramp. -->
+        <xs:element ref="Coefficients" minOccurs="0"/>
+        <xs:element ref="CoordinateSpace" minOccurs="0"/>
+        <!-- Checkerboard. -->
+        <xs:element ref="TileXSize" minOccurs="0"/>
+        <xs:element ref="TileYSize" minOccurs="0"/>
+        <xs:element ref="PhaseX" minOccurs="0"/>
+        <xs:element ref="PhaseY" minOccurs="0"/>
+        <!-- Fiducial. -->
+        <xs:element ref="BorderWidth" minOccurs="0"/>
+        <xs:element ref="BorderValues" minOccurs="0"/>
+        <xs:element ref="CornerSize" minOccurs="0"/>
+        <xs:element ref="CornerValues" minOccurs="0"/>
+        <xs:element ref="Impulse" minOccurs="0"/>
+        <xs:element ref="ImpulseValue" minOccurs="0"/>
+        <!-- ZonePlate. -->
+        <xs:element ref="Origin" minOccurs="0"/>
+        <xs:element ref="Cycles" minOccurs="0"/>
+        <!-- Julia. -->
+        <xs:element ref="Extent" minOccurs="0"/>
+        <xs:element ref="Center" minOccurs="0"/>
+        <xs:element ref="Iterations" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="Generator" default="SolidFill">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:enumeration value="SolidFill"/>
+        <xs:enumeration value="RandomFill"/>
+        <xs:enumeration value="Grid"/>
+        <xs:enumeration value="Ramp"/>
+        <xs:enumeration value="Checkerboard"/>
+        <xs:enumeration value="Fiducial"/>
+        <xs:enumeration value="ZonePlate"/>
+        <xs:enumeration value="Julia"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <xs:element name="RasterXSize" type="xs:positiveInteger"/>
+  <xs:element name="RasterYSize" type="xs:positiveInteger"/>
+  <xs:element name="BandCount" type="xs:positiveInteger"/>
+  <xs:element name="BlockXSize" type="xs:positiveInteger" default="512"/>
+  <xs:element name="BlockYSize" type="xs:positiveInteger" default="512"/>
+
+  <xs:element name="DataType">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:enumeration value="Byte"/>
+        <xs:enumeration value="Int8"/>
+        <xs:enumeration value="UInt16"/>
+        <xs:enumeration value="Int16"/>
+        <xs:enumeration value="UInt32"/>
+        <xs:enumeration value="Int32"/>
+        <xs:enumeration value="UInt64"/>
+        <xs:enumeration value="Int64"/>
+        <xs:enumeration value="Float16"/>
+        <xs:enumeration value="Float32"/>
+        <xs:enumeration value="Float64"/>
+        <xs:enumeration value="CInt16"/>
+        <xs:enumeration value="CInt32"/>
+        <xs:enumeration value="CFloat16"/>
+        <xs:enumeration value="CFloat32"/>
+        <xs:enumeration value="CFloat64"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <!-- Comma separated, either one value per band or a single value applied
+       to every band. -->
+  <xs:simpleType name="PerBandValues">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\s*[+-]?[0-9.eE+-]+(\s*,\s*[+-]?[0-9.eE+-]+)*\s*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="NoDataValue" type="PerBandValues"/>
+  <xs:element name="Values" type="PerBandValues" default="0"/>
+  <xs:element name="BackgroundValues" type="PerBandValues" default="255"/>
+
+  <xs:element name="Projection" type="xs:string"/>
+  <xs:element name="GeoTransform" type="PerBandValues"/>
+
+  <xs:element name="GridSpacing" type="xs:positiveInteger" default="64"/>
+  <xs:element name="GridLineWidth" type="xs:positiveInteger" default="1"/>
+
+  <xs:element name="Low" type="xs:double" default="0"/>
+  <xs:element name="High" type="xs:double" default="255"/>
+  <xs:element name="Seed" type="xs:nonNegativeInteger" default="0"/>
+
+  <!-- One "a,b,c" triplet per band of a + b*x + c*y, separated by semicolons. -->
+  <xs:element name="Coefficients">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:pattern value="\s*([+-]?[0-9.eE+-]+\s*,\s*){2}[+-]?[0-9.eE+-]+\s*(;\s*([+-]?[0-9.eE+-]+\s*,\s*){2}[+-]?[0-9.eE+-]+\s*)*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <!-- Whether Ramp evaluates on pixel or on georeferenced coordinates. -->
+  <xs:element name="CoordinateSpace" default="Pixel">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:enumeration value="Pixel"/>
+        <xs:enumeration value="Map"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <xs:element name="TileXSize" type="xs:positiveInteger" default="8"/>
+  <xs:element name="TileYSize" type="xs:positiveInteger" default="8"/>
+  <xs:element name="PhaseX" type="xs:integer" default="0"/>
+  <xs:element name="PhaseY" type="xs:integer" default="0"/>
+
+  <xs:element name="BorderWidth" type="xs:nonNegativeInteger" default="1"/>
+  <xs:element name="BorderValues" type="PerBandValues" default="255"/>
+  <xs:element name="CornerSize" type="xs:nonNegativeInteger" default="3"/>
+  <!-- Exactly 4 values: upper left, upper right, lower left, lower right. -->
+  <xs:element name="CornerValues" type="PerBandValues" default="1,2,3,4"/>
+  <!-- Pixel position "x,y" of a single hot pixel. -->
+  <xs:element name="Impulse" type="PerBandValues"/>
+  <xs:element name="ImpulseValue" type="xs:double" default="255"/>
+
+  <!-- Pixel position "x,y"; defaults to the centre of the raster. -->
+  <xs:element name="Origin" type="PerBandValues"/>
+  <xs:element name="Cycles" type="xs:double" default="64"/>
+
+  <xs:element name="Extent" type="PerBandValues"/>
+  <xs:element name="Center" type="PerBandValues"/>
+  <xs:element name="Iterations" type="xs:positiveInteger" default="255"/>
+</xs:schema>
